@@ -9,6 +9,9 @@ All notable changes to this project are recorded here, newest first.
 - README: PyPI is the first install option (`uv tool install questcast`, `pipx install
   --python python3.14 questcast`; `pip install questcast` in a-Shell), the GitHub release stays
   as the option for checking provenance first, and a PyPI version badge is added.
+- README: the iPhone (a-Shell) Shortcut now picks a topic from a list and opens LinkedIn with the
+  draft while copying the X compose link, tested on 4.1.2 on 28 Nov 2026; it adds the a-Shell
+  notes found while testing (no `&&`, no `$VARIABLES` in double quotes, Smart Punctuation).
 
 ## 4.1.2
 

@@ -224,9 +224,10 @@ Dusten tested this on an iPhone, in [a-Shell](https://apps.apple.com/app/id14738
 Python 3.13. On 26 Nov 2026 he tested QuestCast 4.1.1: he installed the v4.1.1 wheel and ran
 `qc --search native --random-topic --post-all`. X's app opened with the draft; back in a-Shell it
 showed "Press Return to open LinkedIn's post box (Ctrl-C to skip)."; Return opened LinkedIn in
-Safari with the draft filled in. The Shortcut was tested on 4.0.0 on 25 Nov 2026 (3.1.1 was
-tested first, the same day) and was not re-run on 4.1.1. It is tested, not supported: CI can't
-run a-Shell. iPad is untested.
+Safari with the draft filled in. On 28 Nov 2026 he tested the Shortcut below on QuestCast 4.1.2,
+installed from PyPI. The earlier random-topic Shortcut was tested on 4.0.0 on 25 Nov 2026 (3.1.1
+was tested first, the same day). It is tested, not supported: CI can't run a-Shell. iPad is
+untested.
 
 - **Install.** `pip install questcast`.
   The `qc` command then works in a-Shell. Verifying the download with `gh attestation verify`
@@ -247,18 +248,43 @@ run a-Shell. iPad is untested.
 - **Search.** Native only (`--search native`). a-Shell's Python has Expat 2.6.4, and `--search rss`
   needs 2.7.2 or newer to protect against entity-expansion attacks in feed XML. Keep a-Shell in
   front while it runs.
-- **Shortcut.** In Shortcuts, a Text action with three lines (the two `export` lines above, then
-  `qc --search native --random-topic`), followed by a-Shell's Execute Command action. To put it on the
-  Home Screen, follow Apple's guide:
+- **Shortcut.** In Shortcuts, add these actions in order:
+  1. A List action with your topic names (from `qc --list-topics`, without the numbers).
+  2. Choose from List.
+  3. A Text action with these four lines, where the topic between the single quotes is Choose
+     from List's output variable ("Selected Item" on current iOS):
+
+     ```bash
+     export QC_POST_DATA_DIR="$HOME/Documents/QuestCast"
+     export QC_POST_ENV_FILE="$HOME/Documents/.qc_post_env"
+     qc --search native --topic '<Selected Item>' --post-linkedin
+     grep -o 'https://x.com/intent/tweet?text=[^)]*' $QC_POST_DATA_DIR/drafts.md | tail -1 | pbcopy
+     ```
+
+  4. a-Shell's Execute Command, with the Text as its input.
+
+  When it runs, LinkedIn opens in Safari with the draft, and the X compose link is on the
+  clipboard; pasting it into Safari opens X with the X draft. To put the Shortcut on the Home
+  Screen, follow Apple's guide:
   https://support.apple.com/guide/shortcuts/add-a-shortcut-to-the-home-screen-apd735880972/ios
+  `--random-topic` in place of `--topic '<Selected Item>'` still works for a one-tap random run.
+  Notes from testing on 28 Nov:
+  - a-Shell's command line doesn't support `&&`; put commands on separate lines.
+  - a-Shell doesn't expand `$VARIABLES` inside double quotes in commands. Leave the path
+    unquoted; it has no spaces.
+  - iOS Smart Punctuation can turn `--` into a dash and `'` into curly quotes when you type in
+    Shortcuts. Turn it off in Settings > General > Keyboard, or paste the text instead.
+  - If `qc` fails (for example at Groq's daily limit), the copy line still runs and copies the
+    previous draft's link. Don't paste after an error.
 - **History.** The phone keeps its own history, so duplicate checks don't span the phone and a
   computer.
 - **Post on X and LinkedIn.** On the iPhone, `--post` opens the X app with the draft,
   `--post-linkedin` opens LinkedIn in Safari with the text filled in, and `--post-all` opens X, then
   pauses with "Press Return to open LinkedIn's post box (Ctrl-C to skip)." before opening LinkedIn.
-  iOS drops a second open made while a-Shell is in the background, which is why it pauses. The
-  Shortcut above has no terminal to answer on, so with `--post-all` it opens X and prints the
-  LinkedIn link to copy. If a browser opens nowhere, QuestCast prints the full link on its own line.
+  iOS drops a second open made while a-Shell is in the background, which is why it pauses. A
+  Shortcut has no terminal to answer on, so `--post-all` run from a Shortcut opens X and prints
+  the LinkedIn link instead of pausing; the Shortcut above uses `--post-linkedin` and copies the
+  X link. If a browser opens nowhere, QuestCast prints the full link on its own line.
   The links are always in `drafts.md`.
 
 ## Optional extras

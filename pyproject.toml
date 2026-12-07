@@ -28,13 +28,13 @@ Issues = "https://github.com/BearingQuest/questcast/issues"
 
 # Optional SDK, pinned exactly (R48): anthropic for --provider anthropic.
 [project.optional-dependencies]
-anthropic = ["anthropic==2.9.0"]
+anthropic = ["anthropic==2.12.0"]
 
 [project.scripts]
 qc = "questcast.cli:main"
 
 [build-system]
-requires = ["uv_build==0.13.8"]
+requires = ["uv_build==0.13.9"]
 build-backend = "uv_build"
 
 [dependency-groups]
@@ -43,7 +43,7 @@ dev = [
     "pip-audit==2.10.1",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.5",
+    "ruff==0.17.6",
 ]
 
 [tool.uv]

@@ -5,6 +5,7 @@ import random
 import sys
 import webbrowser
 from datetime import date
+from importlib import metadata
 from pathlib import Path
 
 from questcast import config, storage
@@ -132,12 +133,25 @@ def generate_item(
     return item
 
 
+def version_line() -> str:
+    """What --version prints. The version comes from the installed package's
+    metadata, so it can't differ from pyproject.toml; a clone run through
+    daily_post.py without installing the package has none."""
+    try:
+        return f"questcast {metadata.version('questcast')}"
+    except metadata.PackageNotFoundError:
+        return "questcast unknown (not installed)"
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The command-line parser; abbreviated flags are rejected, not guessed."""
     parser = argparse.ArgumentParser(
         allow_abbrev=False,
         description="Daily X and LinkedIn draft generator, driven by an "
         "author profile file and a topic you pick at run time.",
+    )
+    parser.add_argument(
+        "--version", action="version", version=version_line(), help="show the version and exit"
     )
     parser.add_argument(
         "--topic",
@@ -193,25 +207,6 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def refuse_old_names() -> None:
-    """Stop, before anything is read or written, if an old name is in use.
-
-    Exits with the int code 1 (not a message): main() logs a string exit to
-    run.log, which would create the data folder this check exists to protect.
-    """
-    problems = config.old_name_problems()
-    if not problems:
-        return
-    print("questcast: old names found, and QuestCast 4 no longer reads them:", file=sys.stderr)
-    for problem in problems:
-        print(f"  - {problem}", file=sys.stderr)
-    print(
-        'See "Upgrading to 4.0" in the README. Nothing was run or written.',
-        file=sys.stderr,
-    )
-    raise SystemExit(1)
-
-
 def run() -> None:
     """One run: parse the flags, then draft (and optionally publish)."""
     # Loaded first, so QC_POST_DATA_DIR set in the env file applies to the
@@ -219,7 +214,6 @@ def run() -> None:
     config.load_env_file()
 
     args = build_parser().parse_args()
-    refuse_old_names()
 
     if args.command == "init":
         init()

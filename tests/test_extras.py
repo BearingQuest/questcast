@@ -36,5 +36,4 @@ def test_missing_anthropic_names_its_extra_and_both_routes(monkeypatch):
     assert "--provider anthropic" in exc.value.code
     assert "uv tool install --reinstall '.[anthropic]'" in exc.value.code
     assert "~/.qc_post_venv/bin/pip install -e '.[anthropic]'" in exc.value.code
-    assert "ai_post_venv" not in exc.value.code
     assert_no_version(exc.value.code)

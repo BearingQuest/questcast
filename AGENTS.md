@@ -9,7 +9,6 @@ at run time. Developed on Python 3.14; the package supports 3.13 and later, so d
 
 - `questcast/` - the package, flat at the repo root (not under `src/`)
   - `config.py` - the only module that reads the environment; handles the `QC_POST_*` names
-    and the old-name check (`old_name_problems`)
   - `cli.py` - argument parsing and command-line output; `storage.py` - the data folder
     (profile, drafts, history, run log)
   - `providers.py`, `search.py`, `feeds.py`, `net.py`, `prompt.py`,

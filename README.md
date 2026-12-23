@@ -98,13 +98,13 @@ either.
 
 ```bash
 # uv, from the tag (needs git):
-uv tool install git+https://github.com/BearingQuest/questcast@v4.1.2
+uv tool install git+https://github.com/BearingQuest/questcast@v4.1.3
 # pipx, from the tag:
-pipx install --python python3.14 git+https://github.com/BearingQuest/questcast@v4.1.2
+pipx install --python python3.14 git+https://github.com/BearingQuest/questcast@v4.1.3
 
 # or from the release's wheel:
-uv tool install https://github.com/BearingQuest/questcast/releases/download/v4.1.2/questcast-4.1.2-py3-none-any.whl
-pipx install --python python3.14 https://github.com/BearingQuest/questcast/releases/download/v4.1.2/questcast-4.1.2-py3-none-any.whl
+uv tool install https://github.com/BearingQuest/questcast/releases/download/v4.1.3/questcast-4.1.3-py3-none-any.whl
+pipx install --python python3.14 https://github.com/BearingQuest/questcast/releases/download/v4.1.3/questcast-4.1.3-py3-none-any.whl
 ```
 
 **First run.** Create the data directory and a profile to fill in, and the key
@@ -148,7 +148,7 @@ build-provenance attestation. For a file you downloaded from the release (not
 for an install from git), check it with the GitHub CLI:
 
 ```bash
-gh attestation verify questcast-4.1.2-py3-none-any.whl -R BearingQuest/questcast
+gh attestation verify questcast-4.1.3-py3-none-any.whl -R BearingQuest/questcast
 ```
 
 ## Setup
@@ -526,13 +526,15 @@ make check   # ruff check, ruff format --check, mypy, pytest with coverage
 make audit   # pip-audit against the locked dependencies, optional extras included
 make sbom    # CycloneDX SBOM of the default install's runtime dependencies, to build/sbom.cdx.json
 make install-check  # build, check the wheel's extras, install into a clean venv, check qc --help and qc init, and that no xgp command is installed
+make hooks  # point git at the committed .githooks; its pre-push hook runs gitleaks on the commits being pushed (needs brew install gitleaks)
 ```
 
 ### Security checks
 
-Every pull request to master runs three more checks (`.github/workflows/security.yml`):
+Every pull request to master runs four more checks (`.github/workflows/security.yml`):
 `gitleaks` scans the git history for secrets, `semgrep` runs the `p/default`
-rules, and `pip-audit` runs `make audit`. gitleaks and Semgrep findings also
+rules, `pip-audit` runs `make audit`, and `zizmor` audits the workflow files in
+`.github` and fails on any finding. gitleaks and Semgrep findings also
 appear in the repo's Security tab. `pip-audit (daily)` runs the same audit on
 master every day, so an advisory against a locked version shows up between
 pull requests. Both audits cover the optional extras. Dependabot proposes weekly updates for `uv.lock` and the

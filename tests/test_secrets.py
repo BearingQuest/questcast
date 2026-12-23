@@ -243,7 +243,7 @@ def test_provider_response_over_2_mb_is_refused(web, groq):
 def test_env_file_path_is_read_at_call_time(monkeypatch, tmp_path):
     """The QC_POST_ENV_FILE in force at call time is read, never the real
     ~/.qc_post_env."""
-    var = "XGP_TEST_ENV_FILE_VALUE"
+    var = "TEST_ENV_FILE_VALUE"
     monkeypatch.setenv(var, "placeholder")
     monkeypatch.delenv(var)  # restored to unset after the test
     env_file = tmp_path / "test.env"

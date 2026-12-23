@@ -72,10 +72,7 @@ NOTHING_LOST = "Nothing was saved, so today's topic is still available when you 
 # the process environment. Everything else may be set in the file.
 PROCESS_ONLY = ("QC_POST_ENV_FILE",)
 
-# Settings renamed from AI_POST_<NAME> to QC_POST_<NAME>. The old names are
-# never read; old_name_problems finds them so the run can stop.
 NEW_PREFIX = "QC_POST_"
-OLD_PREFIX = "AI_POST_"
 SETTING_NAMES = (
     "PROVIDER",
     "SEARCH",
@@ -126,36 +123,6 @@ def data_dir() -> Path:
     """QC_POST_DATA_DIR, else ~/QuestCast. Nothing is created, moved or deleted."""
     override = _override("DATA_DIR")
     return Path.home() / "QuestCast" if override is None else override
-
-
-def old_name_problems() -> list[str]:
-    """One line per old name found: names and paths only, never values.
-
-    Old names are never read, so a run that finds one stops (cli.refuse_old_names)
-    rather than carry on without a key, a provider choice or the history. Call it
-    after the env file is loaded, so AI_POST_* lines in the file are seen too.
-    Only exists() is called on the old paths: they are never opened, moved or
-    deleted. When the new path exists too, the old one is ignored quietly.
-    """
-    problems = []
-    for name in SETTING_NAMES:
-        if OLD_PREFIX + name in os.environ:
-            problems.append(
-                f"{OLD_PREFIX}{name} is no longer read; rename it to {NEW_PREFIX}{name}"
-            )
-    for name, old, new, verb in (
-        ("DATA_DIR", "XPosts", "QuestCast", "move"),
-        ("ENV_FILE", ".ai_post_env", ".qc_post_env", "rename"),
-    ):
-        if setting(name) is not None:
-            continue  # a variable chose the path, so the default files don't matter
-        old_path, new_path = Path.home() / old, Path.home() / new
-        if old_path.exists() and not new_path.exists():
-            problems.append(
-                f"{shown(old_path)} is no longer read; {verb} it with: "
-                f"mv {shown(old_path)} {shown(new_path)} (or set {NEW_PREFIX}{name})"
-            )
-    return problems
 
 
 def profile_file() -> Path:

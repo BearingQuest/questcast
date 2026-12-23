@@ -98,13 +98,13 @@ either.
 
 ```bash
 # uv, from the tag (needs git):
-uv tool install git+https://github.com/BearingQuest/questcast@v4.1.3
+uv tool install git+https://github.com/BearingQuest/questcast@v4.2.0
 # pipx, from the tag:
-pipx install --python python3.14 git+https://github.com/BearingQuest/questcast@v4.1.3
+pipx install --python python3.14 git+https://github.com/BearingQuest/questcast@v4.2.0
 
 # or from the release's wheel:
-uv tool install https://github.com/BearingQuest/questcast/releases/download/v4.1.3/questcast-4.1.3-py3-none-any.whl
-pipx install --python python3.14 https://github.com/BearingQuest/questcast/releases/download/v4.1.3/questcast-4.1.3-py3-none-any.whl
+uv tool install https://github.com/BearingQuest/questcast/releases/download/v4.2.0/questcast-4.2.0-py3-none-any.whl
+pipx install --python python3.14 https://github.com/BearingQuest/questcast/releases/download/v4.2.0/questcast-4.2.0-py3-none-any.whl
 ```
 
 **First run.** Create the data directory and a profile to fill in, and the key
@@ -148,7 +148,7 @@ build-provenance attestation. For a file you downloaded from the release (not
 for an install from git), check it with the GitHub CLI:
 
 ```bash
-gh attestation verify questcast-4.1.3-py3-none-any.whl -R BearingQuest/questcast
+gh attestation verify questcast-4.2.0-py3-none-any.whl -R BearingQuest/questcast
 ```
 
 ## Setup
@@ -324,6 +324,7 @@ different item.
 | `--topic X` | Menu number, part of a menu entry, or free text not in the menu at all |
 | `--random-topic` | Pick from the menu at random |
 | `--list-topics` | Show the menu and exit |
+| `--version` | Print `questcast <version>` and exit; needs no profile or key, and writes nothing |
 | `--history` | Show the last 10 items used, with their topics |
 | `--profile PATH` | Use a different profile file — handy for running more than one persona |
 | `--provider NAME` | `groq`, `anthropic` or `openai-compat`. Default: `QC_POST_PROVIDER`, else `groq` |
@@ -375,8 +376,7 @@ your feeds.
 
 Environment variables (set them in `~/.qc_post_env` or the shell; a value already set in
 the shell wins, and `QC_POST_ENV_FILE` works only from the shell). Only the
-`QC_POST_*` names are read. An old `AI_POST_*` name stops the run; see
-"Upgrading to 4.0" below:
+`QC_POST_*` names are read:
 
 | Variable | Default | Effect |
 |---|---|---|
@@ -525,7 +525,7 @@ uv sync      # Python from .python-version, plus the dev tools from uv.lock
 make check   # ruff check, ruff format --check, mypy, pytest with coverage
 make audit   # pip-audit against the locked dependencies, optional extras included
 make sbom    # CycloneDX SBOM of the default install's runtime dependencies, to build/sbom.cdx.json
-make install-check  # build, check the wheel's extras, install into a clean venv, check qc --help and qc init, and that no xgp command is installed
+make install-check  # build, check the wheel's extras, install into a clean venv, check qc --help, qc --version and qc init
 make hooks  # point git at the committed .githooks; its pre-push hook runs gitleaks on the commits being pushed (needs brew install gitleaks)
 ```
 
@@ -582,53 +582,10 @@ was never given. Capping references at one per post and forbidding anything
 outside the list is what keeps the output honest — and it matters more once
 topics vary, since some days will land outside your deepest expertise.
 
-## Upgrading to 4.0
-
-QuestCast was XGeneratePosts. 4.0 removes the old names: the `xgp` command (use `qc`), every
-`AI_POST_*` setting, and the `~/XPosts` and `~/.ai_post_env` locations. They are never read
-again. Instead `qc` stops, with exit status 1, before it reads your profile or writes
-anything, so nobody silently loses history, a key or a provider choice. It stops when:
-
-- an `AI_POST_<NAME>` setting is set, in the shell or in the key file, even if `QC_POST_<NAME>`
-  is set too;
-- `QC_POST_DATA_DIR` is unset, `~/XPosts` exists and `~/QuestCast` doesn't;
-- `QC_POST_ENV_FILE` is unset, `~/.ai_post_env` exists and `~/.qc_post_env` doesn't.
-
-One message lists every problem, with names and paths only, never values, and what to do
-about each. `qc --help` still works. If both the old and the new folder (or key file) exist,
-the new one is used and nothing is said. Nothing is moved for you. Run these once:
-
-```bash
-# 0. find anything scheduled that still uses the old paths, and update it after step 1
-crontab -l 2>/dev/null | grep -n 'XPosts\|aipost\|AI_POST_'
-grep -rl 'XPosts\|aipost\|AI_POST_' ~/Library/LaunchAgents 2>/dev/null
-
-# 1. the data folder; refuses if ~/QuestCast already exists, because mv would nest it
-if [ -e ~/QuestCast ]; then echo "~/QuestCast already exists: stop and merge by hand"; else mv ~/XPosts ~/QuestCast; fi
-
-# 2. the key file; -n never overwrites an existing file, and mv keeps its mode
-mv -n ~/.ai_post_env ~/.qc_post_env
-ls -l ~/.qc_post_env ~/.ai_post_env 2>&1   # new file shows -rw-------; old one should be gone
-```
-
-Scripts kept in the data folder (such as a wrapper) move with it; update any paths and
-`AI_POST_` names inside them, and in any cron or LaunchAgent entry found in step 0. A wrapper
-called `aipost.sh` can be renamed `qcpost.sh`.
-
-3. In your shell profile (and any cron or wrapper script), rename `AI_POST_` to
-   `QC_POST_`, for example `AI_POST_PROVIDER` to `QC_POST_PROVIDER`. Do the same
-   inside the key file if you set any there.
-4. If you made a clone-path venv, recreate it as `~/.qc_post_venv` (step 1 of
-   Setup). The old `~/.ai_post_venv` can then be deleted.
-5. Use `qc` in place of `xgp`.
-
-If you would rather keep the old folder or key file where it is, set `QC_POST_DATA_DIR` or
-`QC_POST_ENV_FILE` to its path instead of moving it.
-
 ## Security notes
 
 - API keys live in a `chmod 600` file in your home directory, never in the
-  repo. `.gitignore` also excludes `.qc_post_env`, `.ai_post_env`, `*.env`, your profile, and
+  repo. `.gitignore` also excludes `.qc_post_env`, `*.env`, your profile, and
   all generated output. Error messages name the variable, never its value.
 - Before any public push: `grep -riE "sk-ant|gsk_" .` should return nothing
   except placeholders: the examples in this README and the script, and the

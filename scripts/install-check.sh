@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # R42: build the package, install the wheel into a fresh virtual environment
-# with a throwaway HOME and data directory, and check qc --help and qc init, and that no xgp command is installed.
+# with a throwaway HOME and data directory, and check qc --help, qc --version and qc init.
 set -euo pipefail
 
 # An explicit template: macOS mktemp -d ignores $TMPDIR, and the sandbox only lets us write there.
@@ -48,7 +48,23 @@ print(mode, digest)
 }
 
 "$qc" --help
-[ ! -e "$tmp/venv/bin/xgp" ] || { echo "::error::the xgp command is still installed"; exit 1; }
+
+# The version in the wheel's METADATA is the one the installed qc must report.
+wheel_version=$("$python" - dist/*.whl <<'EOF'
+import sys, zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    metadata = next(n for n in wheel.namelist() if n.endswith(".dist-info/METADATA"))
+    for line in wheel.read(metadata).decode().splitlines():
+        if line.startswith("Version: "):
+            print(line.removeprefix("Version: "))
+            break
+EOF
+)
+reported=$("$qc" --version)
+echo "qc --version: $reported"
+[ "$reported" = "questcast $wheel_version" ] || { echo "::error::qc --version printed '$reported', not 'questcast $wheel_version'"; exit 1; }
+
 "$qc" init
 
 read -r dir_mode _ <<<"$(inspect "$QC_POST_DATA_DIR")"

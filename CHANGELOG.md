@@ -4,6 +4,22 @@ All notable changes to this project are recorded here, newest first.
 
 ## Unreleased
 
+## 4.2.0
+
+### Added
+
+- `qc --version` prints `questcast <version>` and exits 0. The version is read from the
+  installed package's metadata. It needs no profile, key or data folder and writes nothing.
+  Run from a clone without installing the package, it prints `questcast unknown (not installed)`.
+- `make install-check` checks that the installed `qc --version` matches the wheel's version.
+
+### Removed
+
+- The old-name check: `qc` no longer stops when it finds an `AI_POST_*` setting, `~/XPosts` or
+  `~/.ai_post_env`. These names are now unknown to QuestCast and are ignored without a warning.
+- The "Upgrading to 4.0" section of the README, and the `make install-check` test that no
+  `xgp` command is installed.
+
 ## 4.1.3
 
 ### Changed

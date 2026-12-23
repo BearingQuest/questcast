@@ -13,7 +13,7 @@ import pytest
 from questcast import config, net, progress, storage
 
 ENV_VARS = (
-    *(f"{prefix}{name}" for prefix in ("QC_POST_", "AI_POST_") for name in config.SETTING_NAMES),
+    *(f"QC_POST_{name}" for name in config.SETTING_NAMES),
     "ANTHROPIC_API_KEY",
     "GROQ_API_KEY",
     "GROQ_MODEL",
@@ -44,8 +44,7 @@ def isolated(monkeypatch, tmp_path, request):
     for var in ENV_VARS:
         monkeypatch.delenv(var, raising=False)
     # config reads these at call time, so the real ~/QuestCast and the
-    # credentials file are never touched. AI_POST_* is cleared above so a
-    # developer's shell can't trip the old-name check.
+    # credentials file are never touched.
     monkeypatch.setenv("QC_POST_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("QC_POST_ENV_FILE", str(tmp_path / "no.env"))
     if "acceptance" not in request.node.path.parts:

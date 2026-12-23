@@ -46,8 +46,7 @@ def readme_table() -> dict[str, str]:
 
 def names_in_code() -> set[str]:
     """Every variable the package reads: string constants that look like one, plus the
-    QC_POST_ names that config builds from SETTING_NAMES. The old AI_POST_ names are
-    not read, so they have no row."""
+    QC_POST_ names that config builds from SETTING_NAMES."""
     found = {f"{config.NEW_PREFIX}{name}" for name in config.SETTING_NAMES}
     for path in sorted(PACKAGE.glob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
@@ -163,8 +162,3 @@ def test_every_variable_has_a_default_checked_here():
     assert not unchecked, (
         f"add the default of these to test_readme_defaults_match_the_code: {unchecked}"
     )
-
-
-def test_the_readme_table_has_no_old_names():
-    old = sorted(name for name in readme_table() if name.startswith(config.OLD_PREFIX))
-    assert not old, f"the old names are not read, so the table must not list them: {old}"

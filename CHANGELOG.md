@@ -4,6 +4,13 @@ All notable changes to this project are recorded here, newest first.
 
 ## Unreleased
 
+## 4.1.3
+
+### Changed
+
+- The optional `anthropic` extra is pinned to 2.20.0 (was 2.9.0).
+- The build backend `uv_build` is 0.13.15 (was 0.13.8).
+
 ### Documentation
 
 - README: PyPI is the first install option (`uv tool install questcast`, `pipx install
@@ -12,6 +19,9 @@ All notable changes to this project are recorded here, newest first.
 - README: the iPhone (a-Shell) Shortcut now picks a topic from a list and opens LinkedIn with the
   draft while copying the X compose link, tested on 4.1.2 on 28 Nov 2026; it adds the a-Shell
   notes found while testing (no `&&`, no `$VARIABLES` in double quotes, Smart Punctuation).
+- README: "Security checks" now says four checks and names `zizmor`, which audits the workflow
+  files (it said three).
+- README: the Development commands now list `make hooks`, which installs the pre-push gitleaks hook.
 
 ## 4.1.2
 
